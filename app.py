@@ -4,7 +4,7 @@ import numpy as np
 import torch
 import sys
 
-# 🚀 BUG FIX: स्ट्रिंग लिमिट को बढ़ाकर 2,00,000 (2 लाख) करना ताकि 1 लाख डिजिट पर क्रैश न हो
+# 🚀 1 लाख डिजिट सपोर्ट के लिए पाइथन की स्ट्रिंग लिमिट बढ़ाना (ताकि क्रैश न हो)
 sys.set_int_max_str_digits(200000)
 
 # Premium Page Config
@@ -15,14 +15,17 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Custom Premium Styling
+# Custom Premium Styling (लाल इनपुट बॉक्स और डार्क थीम)
 st.markdown("""
     <style>
+        /* App Background */
         .stApp {
             background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
             font-family: 'Inter', system-ui, sans-serif;
             color: #f8fafc;
         }
+        
+        /* Main Heading */
         .main-title {
             font-size: 3rem !important;
             font-weight: 800 !important;
@@ -32,12 +35,15 @@ st.markdown("""
             text-align: center;
             margin-bottom: 5px;
         }
+        
         .sub-title {
             color: #94a3b8;
             text-align: center;
             font-size: 1.1rem;
             margin-bottom: 40px;
         }
+        
+        /* Glassmorphic Cards */
         .metric-card {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -47,12 +53,14 @@ st.markdown("""
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
             backdrop-filter: blur(12px);
         }
+        
         .metric-val {
             font-size: 2.2rem;
             font-weight: 700;
             color: #38bdf8;
             word-wrap: break-word;
         }
+        
         .metric-lbl {
             font-size: 0.9rem;
             color: #94a3b8;
@@ -60,22 +68,27 @@ st.markdown("""
             letter-spacing: 1px;
             margin-top: 5px;
         }
+        
+        /* 🔴 इनपुट बॉक्स को पूरी तरह विज़िबल और लाल रंग में सेट करना */
         div[data-baseweb="input"] {
-            background-color: rgba(255, 255, 255, 0.05) !important;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            background-color: #1e293b !important; /* मोबाइल WebView में सफ़ेद होने से रोकेगा */
+            border: 2px solid #ef4444 !important; /* लाल रंग की बॉर्डर */
             border-radius: 10px !important;
         }
+        
         input {
-            color: #ffffff !important;
+            color: #ff4b4b !important; /* इनपुट टेक्स्ट का रंग अब हमेशा चमकदार लाल दिखेगा */
+            font-weight: bold !important;
+            font-size: 1.2rem !important;
         }
     </style>
 """, unsafe_allow_html=True)
 
+# App UI Header
 st.markdown('<h1 class="main-title">⚡ Factorial Engine Pro</h1>', unsafe_allow_html=True)
 st.markdown('<p class="sub-title">High-performance calculation matrix with seamless framework pipelines</p>', unsafe_allow_html=True)
 
-# 🚀 बदलाव 1: max_value को बढ़ाकर 25,000 किया ताकि 1 लाख अंकों तक गणना हो सके
-# उदाहरण के लिए, 25000 डालने पर 96,660 डिजिट्स (लगभग 1 लाख) जेनरेट होंगी
+# Input Element Block (25000 इनपुट करने पर लगभग 96,660 डिजिट्स यानी ~1 लाख डिजिट्स बनेंगी)
 num = st.number_input("Enter Integer Target Value (Up to 25,000 for ~1 Lakh digits):", min_value=0, max_value=25000, value=25000, step=100)
 
 if st.button("🚀 Execute Factorial Pipeline", type="primary", use_container_width=True):
@@ -86,12 +99,13 @@ if st.button("🚀 Execute Factorial Pipeline", type="primary", use_container_wi
         fact_str = str(fact_value)
         total_digits = len(fact_str)
         
-        # NumPy और PyTorch के लिए सुपर फ़ास्ट रूपांतरण
+        # NumPy और PyTorch सुपर-फास्ट कन्वर्शन
         np_digits_array = np.fromiter(fact_str, dtype=np.int8)
         torch_digits_tensor = torch.from_numpy(np_digits_array)
         
         st.markdown("### 📊 Engine Computations")
         
+        # Styled Output Metrics Grid
         col1, col2 = st.columns(2)
         with col1:
             st.markdown(f'<div class="metric-card"><div class="metric-val">{num}!</div><div class="metric-lbl">Target Factorial</div></div>', unsafe_allow_html=True)
@@ -107,7 +121,7 @@ if st.button("🚀 Execute Factorial Pipeline", type="primary", use_container_wi
         
         st.markdown("### 💾 Storage & Data Streams")
         
-        # 1 लाख डिजिट का पूरा डेटा डाउनलोड फ़ाइल में सुरक्षित रहेगा
+        # 1 लाख डिजिट का पूरा डेटा यहाँ से सीधे डाउनलोड होगा
         file_content = f"--- Factorial Calculation Data Profile ---\nTarget: {num}!\nTotal Digit Length: {total_digits}\n\n{fact_str}"
         st.download_button(
             label="📥 Stream Complete Dataset (.txt)",
@@ -117,19 +131,15 @@ if st.button("🚀 Execute Factorial Pipeline", type="primary", use_container_wi
             use_container_width=True
         )
         
-        # 🧮 2D MATRIX GRID VISUALIZATION (स्मार्ट प्रिव्यू ताकि स्क्रीन लैग न हो)
+        # 🧮 40x25 (1000 डिजिट) का स्मार्ट 2D मैट्रिक्स ग्रिड प्रिव्यू
         st.markdown("#### 🔍 2D Matrix Engine Stream Preview (First 1,000 Digits Grid)")
-        
-        # 1 लाख में से पहले 1,000 डिजिट्स का स्लाइस लेते हैं प्रिव्यू के लिए
         preview_digits = np_digits_array[:1000]
         
         if len(preview_digits) == 1000:
-            # 1,000 डिजिट्स को 40 Rows और 25 Columns के बेहतरीन ग्रिड में बदलना
             matrix_2d = preview_digits.reshape(40, 25)
             st.code(matrix_2d, language="python")
             if total_digits > 1000:
                 st.caption(f"☝️ ऊपर रिजल्ट का केवल शुरुआती 40x25 (1,000 डिजिट्स) मैट्रिक्स ग्रिड प्रिव्यू दिख रहा है। कुल {total_digits:,} डिजिट्स का पूरा डेटा डाउनलोड करने के लिए ऊपर दिए गए बटन का उपयोग करें।")
         else:
-            # छोटे इनपुट के लिए नॉर्मल प्रिंट
             st.code(fact_str, language="text")
-          
+            
